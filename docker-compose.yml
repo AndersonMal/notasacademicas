@@ -1,0 +1,35 @@
+services:
+
+  db:
+    image: mysql:8
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: colegio_bd
+      MYSQL_ROOT_PASSWORD: Anime0321!
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    container_name: spring_app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URI: jdbc:mysql://mysql_db:3306/colegio_bd?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: Anime0321!
+      DB_DRIVER: com.mysql.cj.jdbc.Driver
+    ports:
+      - "8081:8080"
+
+volumes:
+  mysql_data:
